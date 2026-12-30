@@ -1,0 +1,70 @@
+<!doctype html><html lang="uz"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Waero oldi sotdi</title><meta name="claude:search" content="Waero oldi sotdi: an Uzbek classifieds page for in-game items across 38 servers. Visitors browse by category and post ads that last 48 hours.">
+<style>
+:root{color-scheme:dark;--bg:#0d1224;--card:rgba(17,23,45,.92);--ink:#fff;--mut:#b8bfd8;--gold:#ffc62e}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;color:var(--ink);background:var(--bg);min-height:100vh;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
+#bg{position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(13,18,36,.6),rgba(13,18,36,.85)),url(fon.jpg) center/cover}
+main{max-width:640px;margin:auto;padding:14px 14px 100px}[hidden]{display:none!important}
+#hi{text-align:center}#hi img{width:100%;border-radius:14px;border:2px solid var(--gold)}
+h1{color:var(--gold);font-size:1.5rem}h2{margin:8px 0;font-size:1.15rem;color:var(--gold)}
+button,input,select,textarea{font:inherit;color:var(--ink);background:var(--card);border:1px solid #3b466d;border-radius:10px;padding:11px}
+button{cursor:pointer}.go,.on{background:var(--gold);color:#17120a;border-color:var(--gold);font-weight:700}
+.go{width:100%;margin-top:8px}.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+label{display:block;margin-top:10px;color:var(--mut)}label input,label select{display:block;width:100%;margin-top:4px}
+.ad{background:var(--card);border:1px solid #3b466d;border-radius:14px;padding:12px;margin:10px 0;overflow-wrap:anywhere}
+.ad img{width:100%;border-radius:8px;margin-top:8px}.price{color:var(--gold);font-size:1.2rem;font-weight:700}
+.ad a{color:#17120a;background:var(--gold);padding:8px 12px;border-radius:10px;text-decoration:none}
+#plus{position:fixed;right:18px;bottom:calc(18px + env(safe-area-inset-bottom));width:60px;height:60px;border-radius:50%;font-size:32px;padding:0;width:60px;margin:0}
+#snd{float:right}#msg{color:var(--gold);min-height:1.4em}
+</style></head><body><div id="bg"></div><main>
+<section id="hi"><h1>Assalomu alaykum!<br>Waero oldi sotdi saytiga xush kelibsiz</h1><img src="fon.jpg" alt="Waero oldi sotdi muqovasi"><button class="go" id="enter">Kirish</button></section>
+<section id="list" hidden><button id="snd">🔊</button><h2>E’lonlar</h2><label>Server<select id="fs"></select></label><div class="row" id="cats"></div><p id="err"></p><div id="ads"></div><button id="plus" class="go" aria-label="E’lon joylash">+</button></section>
+<section id="form" hidden><button id="back">← Orqaga</button><h2>E’lon joylash</h2><label>Server (majburiy)<select id="srv"></select></label><label>Nima sotmoqchisiz?</label><div class="row" id="pick"></div>
+<div id="fields"></div><div id="contacts" hidden><h2>Aloqa (kamida bittasi)</h2><label>✈️ Telegram<input id="tg" placeholder="username"></label><label>📷 Instagram<input id="ig" placeholder="username"></label><label>🎮 Discord<input id="ds" placeholder="username"></label><button class="go" id="send">Joylash</button></div><p id="msg" role="status"></p></section></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const URL_='https://duujghkgjrjoqculvlam.supabase.co',KEY='sb_publishable__ZnCJvP5Ggexp2BJWx1RKQ_DDiujXcA';
+const sb=window.supabase&&window.supabase.createClient(URL_,KEY);
+const $=id=>document.getElementById(id),el=(t,x,c)=>{const e=document.createElement(t);if(x!=null)e.textContent=x;if(c)e.className=c;return e};
+const C={kiyim:['👕 Kiyim','Kiyim nomi yoki ID'],aksessuar:['🕶️ Aksessuar','Aksessuar nomi'],uy:['🏠 Uy','Joylashuvi','Remonti'],kvartira:['🏢 Kvartira','Joylashuvi','Remonti'],mashina:['🚗 Mashina','Mashina nomi'],vertolyot:['🚁 Vertolyot','Vertolyot nomi'],biznes:['💼 Biznes','Biznes joylashuvi','Qanaqa biznes'],virt:['💰 Virt','Virt miqdori']};
+let cat,filter='',ads=[];
+$('fs').add(new Option('Barcha serverlar',''));$('srv').add(new Option('Serverni tanlang',''));
+for(let i=1;i<=38;i++){$('fs').add(new Option(i+'-server',i));$('srv').add(new Option(i+'-server',i))}
+function chips(box,all,act,fn){box.textContent='';for(const [k,v] of (all?[['',['Hammasi']]]:[]).concat(Object.entries(C))){const b=el('button',v[0],k===act?'on':'');b.onclick=()=>fn(k);box.append(b)}}
+function render(){chips($('cats'),true,filter,k=>{filter=k;render()});const box=$('ads');box.textContent='';
+const now=Date.now(),L=ads.filter(a=>C[a.cat]&&now-a.at<1728e5&&(!filter||a.cat===filter)&&(!$('fs').value||a.srv==$('fs').value)).sort((a,b)=>b.at-a.at);
+if(!L.length)box.append(el('p','Hozircha e’lon yo‘q. + tugmasi bilan birinchi e’lonni joylang.','ad'));
+for(const a of L){const d=el('article',null,'ad'),m=Math.max(0,Math.ceil((a.at+1728e5-now)/6e4));
+d.append(el('b',C[a.cat][0]+', '+a.srv+'-server'),el('h2',a.name));if(a.extra)d.append(el('div',a.extra));
+d.append(el('div',a.price,'price'),el('div','Nik: '+a.nick),el('small','⏳ '+Math.floor(m/60)+' soat '+m%60+' daqiqa qoldi'));
+for(const id of [a.img,a.pts])if(/^[\w-]+$/.test(id||'')){const i=el('img');i.src=URL_+'/storage/v1/object/public/rasm/'+id+'.jpg';i.alt=a.name;d.append(i)}
+const r=el('div',null,'row');for(const [u,label,base] of [[a.tg,'✈️ Telegram','https://t.me/'],[a.ig,'📷 Instagram','https://instagram.com/'],[a.ds,'🎮 Discord']]){if(!u)continue;
+if(base){const l=el('a',label);l.href=base+encodeURIComponent(u);l.target='_blank';l.rel='noopener';r.append(l)}else r.append(el('span',label+': '+u))}
+d.append(r);box.append(d)}}
+function choose(k){cat=k;chips($('pick'),false,k,choose);const f=$('fields'),c=C[k];f.textContent='';
+const add=(id,t,type)=>{const l=el('label',t),i=el('input');i.id=id;i.type=type||'text';i.maxLength=80;if(type==='file')i.accept='image/*';l.append(i);f.append(l)};
+add('name',c[1]);if(c[2])add('extra',c[2]);add('price','Narxi');add('nick','O‘yindagi nik');
+if(k!=='virt')add('img','Rasmi','file');if(k==='mashina'||k==='vertolyot')add('pts','PTS rasmi','file');$('contacts').hidden=false}
+async function upload(file){const im=await createImageBitmap(file),s=Math.min(1,1200/Math.max(im.width,im.height)),c=el('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);
+const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.8)),id=Date.now()+'-'+Math.random().toString(36).slice(2,8);
+const {error}=await sb.storage.from('rasm').upload(id+'.jpg',blob,{contentType:'image/jpeg'});if(error)throw error;return id}
+async function load(){if(!sb)return;const {data,error}=await sb.from('ads').select('*').order('created_at',{ascending:false}).limit(500);
+if(error){$('err').textContent='E’lonlar yuklanmadi: '+error.message;return}$('err').textContent='';ads=data.map(a=>({...a,at:Date.parse(a.created_at)}));render()}
+$('send').onclick=async()=>{const v=id=>$(id)?$(id).value.trim():'',say=t=>$('msg').textContent=t;
+const a={cat,srv:+$('srv').value,name:v('name'),extra:v('extra'),price:v('price'),nick:v('nick')};
+for(const k of ['tg','ig','ds'])a[k]=v(k).replace(/^@/,'');
+const files=['img','pts'].filter(k=>$(k));
+if(!a.srv||!a.name||!a.price||!a.nick||(C[cat][2]&&!a.extra)||files.some(k=>!$(k).files[0]))return say('Server, barcha maydonlar va rasmlarni to‘ldiring.');
+if(!a.tg&&!a.ig&&!a.ds)return say('Telegram, Instagram yoki Discorddan kamida bittasini yozing.');
+if(!sb)return say('Internetni tekshirib, sahifani yangilang.');
+$('send').disabled=true;say('Joylanmoqda…');
+try{for(const k of files)a[k]=await upload($(k).files[0]);for(const k of ['extra','tg','ig','ds'])a[k]=a[k]||null;const {error}=await sb.from('ads').insert(a);if(error)throw error;
+say('');choose(cat);for(const k of ['tg','ig','ds'])$(k).value='';show('list');load()}catch(e){say('Joylanmadi: '+(e.message||'qayta urinib ko‘ring'))}$('send').disabled=false};
+function show(s){for(const k of ['hi','list','form'])$(k).hidden=k!==s;scrollTo(0,0)}
+let ac,timer,step=0;function music(){if(timer){clearInterval(timer);timer=0;$('snd').textContent='🔇';return}
+ac=ac||new AudioContext();ac.resume();$('snd').textContent='🔊';const n=[220,330,440,523,175,262,349,440,196,294,392,494,165,247,330,392];
+timer=setInterval(()=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;o.type='triangle';o.frequency.value=n[step++%16];g.gain.setValueAtTime(.06,t);g.gain.exponentialRampToValueAtTime(.001,t+.9);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+1)},330)}
+$('enter').onclick=()=>{show('list');music()};$('snd').onclick=music;$('plus').onclick=()=>show('form');$('back').onclick=()=>show('list');$('fs').onchange=render;
+chips($('pick'),false,null,choose);render();setInterval(render,60000);
+load();setInterval(load,30000);
+</script></body></html>
