@@ -67,4 +67,5 @@ timer=setInterval(()=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.curr
 $('enter').onclick=()=>{show('list');music()};$('snd').onclick=music;$('plus').onclick=()=>show('form');$('back').onclick=()=>show('list');$('fs').onchange=render;
 chips($('pick'),false,null,choose);render();setInterval(render,60000);
 load();setInterval(load,30000);
-</script></body></html>
+$('fs').value=$('srv').value='38';$('fs').parentNode.hidden=$('srv').parentNode.hidden=true;render();
+  </script></body></html>
